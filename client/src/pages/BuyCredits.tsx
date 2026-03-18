@@ -5,7 +5,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
-import Button from '../components/ui/Button';
+import Button from '../components/common/ui/Button';
 import { Check, CreditCard, ShieldCheck } from 'lucide-react';
 
 // Replace with your Publishable Key (ensure it's in .env in production)

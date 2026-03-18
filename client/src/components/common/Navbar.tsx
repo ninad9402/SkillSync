@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 const Navbar: React.FC = () => {
     const { user, logout } = useAuth();
@@ -65,8 +65,16 @@ const Navbar: React.FC = () => {
                                 <span className="text-sm font-medium text-zinc-300 hidden md:block">
                                     {user.name}
                                 </span>
-                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 font-bold text-xs ring-2 ring-transparent group-hover:ring-primary/50 transition-all">
-                                    {user.name.charAt(0)}
+                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 font-bold text-xs ring-2 ring-transparent group-hover:ring-primary/50 transition-all overflow-hidden">
+                                    {user.profilePhoto ? (
+                                        <img 
+                                            src={user.profilePhoto.startsWith('http') ? user.profilePhoto : `http://localhost:5001${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto}`} 
+                                            alt={user.name} 
+                                            className="w-full h-full object-cover" 
+                                        />
+                                    ) : (
+                                        user.name.charAt(0)
+                                    )}
                                 </div>
                             </Link>
 

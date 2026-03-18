@@ -4,7 +4,7 @@ import type { User } from '../types';
 import { Search, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
-import BarterRequestModal from '../components/BarterRequestModal';
+import BarterRequestModal from '../components/features/BarterRequestModal';
 
 const Explore: React.FC = () => {
     // In a real app, we would have a dedicated endpoint for listing all users

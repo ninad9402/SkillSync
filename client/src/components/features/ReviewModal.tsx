@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { X, Star, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Button from './ui/Button';
-import api from '../services/api';
+import Button from '../common/ui/Button';
+import api from '../../services/api';
 import toast from 'react-hot-toast';
 
 interface ReviewModalProps {

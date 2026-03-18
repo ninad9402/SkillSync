@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import type { User } from '../types';
-import Skeleton from '../components/ui/Skeleton';
-import { Mail, Briefcase, Star, Clock, Shield } from 'lucide-react';
-import Button from '../components/ui/Button';
-import BarterRequestModal from '../components/BarterRequestModal';
+import toast from 'react-hot-toast';
+import Skeleton from '../components/common/ui/Skeleton';
+import { Mail, Briefcase, Star, Clock, Shield, Camera, Loader2 } from 'lucide-react';
+import Button from '../components/common/ui/Button';
+import BarterRequestModal from '../components/features/BarterRequestModal';
 
 const Profile: React.FC = () => {
     const { userId } = useParams<{ userId: string }>();
@@ -15,6 +16,8 @@ const Profile: React.FC = () => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+    const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -32,6 +35,31 @@ const Profile: React.FC = () => {
             fetchUser();
         }
     }, [userId]);
+
+    const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('photo', file);
+
+        setIsUploadingPhoto(true);
+        try {
+            const { data } = await api.post('/users/profile-photo', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            setUser(prev => prev ? { ...prev, profilePhoto: data.profilePhoto } : null);
+            toast.success('Profile photo updated successfully!');
+        } catch (error) {
+            console.error('Failed to upload photo:', error);
+            toast.error('Failed to update profile photo.');
+        } finally {
+            setIsUploadingPhoto(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
 
     if (loading) {
         return (
@@ -79,12 +107,38 @@ const Profile: React.FC = () => {
                     >
                         <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-[#09090b] bg-zinc-800 flex items-center justify-center shadow-2xl overflow-hidden relative group">
                             {user.profilePhoto ? (
-                                <img src={user.profilePhoto} alt={user.name} className="w-full h-full object-cover" />
+                                <img 
+                                    src={user.profilePhoto.startsWith('http') ? user.profilePhoto : `http://localhost:5001${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto}`} 
+                                    alt={user.name} 
+                                    className="w-full h-full object-cover" 
+                                />
                             ) : (
                                 <span className="text-4xl font-bold text-zinc-500 uppercase">{user.name.charAt(0)}</span>
                             )}
+
+                            {/* Upload Overlay (Only visible to profile owner) */}
+                            {currentUser?._id === user._id && (
+                                <label className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white">
+                                    {isUploadingPhoto ? (
+                                        <Loader2 className="w-8 h-8 animate-spin" />
+                                    ) : (
+                                        <>
+                                            <Camera className="w-8 h-8 mb-1" />
+                                            <span className="text-xs font-medium">Update Photo</span>
+                                        </>
+                                    )}
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={handlePhotoUpload}
+                                        ref={fileInputRef}
+                                        disabled={isUploadingPhoto}
+                                    />
+                                </label>
+                            )}
                         </div>
-                        <div className="absolute bottom-2 right-2 bg-[#09090b] rounded-full p-1.5 border border-zinc-800 shadow-lg">
+                        <div className="absolute bottom-2 right-2 bg-[#09090b] rounded-full p-1.5 border border-zinc-800 shadow-lg pointer-events-none">
                             <Shield className="w-5 h-5 text-green-500 fill-current" />
                         </div>
                     </motion.div>

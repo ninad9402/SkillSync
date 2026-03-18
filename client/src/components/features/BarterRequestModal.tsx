@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Repeat, MessageSquare } from 'lucide-react';
-import Button from './ui/Button';
-import api from '../services/api';
+import Button from '../common/ui/Button';
+import api from '../../services/api';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface BarterRequestModalProps {
     isOpen: boolean;
@@ -133,7 +133,7 @@ const BarterRequestModal: React.FC<BarterRequestModalProps> = ({ isOpen, onClose
                                         required
                                     >
                                         <option value="" disabled>Select a skill...</option>
-                                        {user?.skillsOffered.map((skill, idx) => (
+                                        {user?.skillsOffered.map((skill: string, idx: number) => (
                                             <option key={idx} value={skill} className="bg-zinc-900">{skill}</option>
                                         ))}
                                     </select>

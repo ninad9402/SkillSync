@@ -1,8 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import Navbar from './components/Navbar';
-import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/common/Navbar';
+import ProtectedRoute from './components/common/ProtectedRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -12,10 +12,10 @@ import UploadLecture from './pages/UploadLecture';
 import LectureLibrary from './pages/LectureLibrary';
 import LectureStudy from './pages/LectureStudy';
 import AdminPanel from './pages/AdminPanel';
-import AdminRoute from './components/AdminRoute';
+import AdminRoute from './components/common/AdminRoute';
 import BuyCredits from './pages/BuyCredits';
 import Profile from './pages/Profile';
-import PageTransition from './components/Layout/PageTransition';
+import PageTransition from './components/common/Layout/PageTransition';
 import { Toaster } from 'react-hot-toast';
 import { AnimatePresence } from 'framer-motion';
 

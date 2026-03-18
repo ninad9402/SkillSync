@@ -1,6 +1,6 @@
 import express from 'express';
 import { protect, admin } from '../middleware/authMiddleware';
-import upload from '../config/multerConfig';
+import { uploadVideo } from '../config/multerConfig';
 import {
     uploadLecture,
     getMyLectures,
@@ -26,7 +26,7 @@ import {
 
 const router = express.Router();
 
-router.post('/upload', protect, upload.single('video'), uploadLecture);
+router.post('/upload', protect, uploadVideo.single('video'), uploadLecture);
 router.get('/my', protect, getMyLectures);
 router.get('/unlocked', protect, getUnlockedLectures);
 router.get('/recommended', protect, getRecommendedLectures); // Add route here

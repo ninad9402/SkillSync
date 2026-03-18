@@ -30,9 +30,6 @@ export const sendBarterRequest = async (req: Request, res: Response): Promise<vo
     res.status(201).json(request);
 };
 
-// @desc    Get my received requests
-// @route   GET /api/barter/received
-// @access  Private
 export const getReceivedRequests = async (req: Request, res: Response): Promise<void> => {
     const requests = await BarterRequest.find({ receiver: req.user._id })
         .populate('sender', 'name email profilePhoto')
@@ -40,9 +37,6 @@ export const getReceivedRequests = async (req: Request, res: Response): Promise<
     res.json(requests);
 };
 
-// @desc    Get my sent requests
-// @route   GET /api/barter/sent
-// @access  Private
 export const getSentRequests = async (req: Request, res: Response): Promise<void> => {
     const requests = await BarterRequest.find({ sender: req.user._id })
         .populate('receiver', 'name email profilePhoto')
@@ -50,9 +44,6 @@ export const getSentRequests = async (req: Request, res: Response): Promise<void
     res.json(requests);
 };
 
-// @desc    Update request status (accept/reject)
-// @route   PUT /api/barter/:id
-// @access  Private
 export const updateRequestStatus = async (req: Request, res: Response): Promise<void> => {
     try {
         const { status } = req.body; // accepted, rejected, completed

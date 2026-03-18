@@ -5,6 +5,7 @@ import User from '../models/User';
 import Transaction from '../models/Transaction';
 import fs from 'fs';
 import path from 'path';
+import { approveLectureTransaction, generateRecommendationsForUser } from '../services/lectureService';
 
 // @desc    Upload a new lecture
 // @route   POST /api/lectures/upload
@@ -176,48 +177,8 @@ export const getRecommendedLectures = async (req: Request, res: Response) => {
             return;
         }
 
-        // 1. Get subjects/tags from unlocked lectures
-        // Logic: Find lectures user unlocked, extract their subjects.
-        // Then find other lectures in those subjects that user hasn't unlocked yet.
-        const unlockedLectures = await Lecture.find({ _id: { $in: user.unlockedLectures } });
-        const interestedSubjects = [...new Set(unlockedLectures.map(l => l.subject))];
-        const interestedTags = [...new Set(unlockedLectures.flatMap(l => l.tags || []))];
-
-        let query: any = {
-            status: 'approved',
-            _id: { $nin: user.unlockedLectures }, // Exclude already unlocked
-            uploader: { $ne: user._id } // Exclude own uploads
-        };
-
-        if (interestedSubjects.length > 0 || interestedTags.length > 0) {
-            query.$or = [
-                ...(interestedSubjects.length > 0 ? [{ subject: { $in: interestedSubjects } }] : []),
-                ...(interestedTags.length > 0 ? [{ tags: { $in: interestedTags } }] : [])
-            ];
-        }
-        // If no history, it will return random approved lectures (cold start)
-
-        const recommended = await Lecture.find(query)
-            .sort({ averageRating: -1, reviewsCount: -1 }) // Best content first
-            .limit(5)
-            .populate('uploader', 'name profilePhoto');
-
-        // Cold start fallback: If no recommendations found specific to interest (or user new), return popular
-        if (recommended.length === 0) {
-            const popular = await Lecture.find({
-                status: 'approved',
-                _id: { $nin: user.unlockedLectures },
-                uploader: { $ne: user._id }
-            })
-                .sort({ reviewsCount: -1, averageRating: -1 })
-                .limit(5)
-                .populate('uploader', 'name profilePhoto');
-
-            res.json(popular);
-            return;
-        }
-
-        res.json(recommended);
+        const recommendations = await generateRecommendationsForUser(user);
+        res.json(recommendations);
     } catch (error) {
         console.error('Recommendation Error:', error);
         res.status(500).json({ message: 'Server error fetching recommendations' });
@@ -243,43 +204,12 @@ export const getPendingLectures = async (req: Request, res: Response) => {
 // @access  Private/Admin
 export const approveLecture = async (req: Request, res: Response) => {
     try {
-        const lecture = await Lecture.findById(req.params.id);
-
-        if (!lecture) {
-            res.status(404).json({ message: 'Lecture not found' });
-            return;
-        }
-
-        if (lecture.status === 'approved') {
-            res.status(400).json({ message: 'Lecture already approved' });
-            return;
-        }
-
-        lecture.status = 'approved';
-        await lecture.save();
-
-        // Award credits to uploader
-        const creditReward = lecture.creditReward || (lecture.durationHours * 10);
-
-        const uploader = await User.findById(lecture.uploader);
-        if (uploader) {
-            uploader.credits = (uploader.credits || 0) + creditReward;
-            await uploader.save();
-
-            // Record Transaction
-            await Transaction.create({
-                userId: uploader._id,
-                amount: creditReward,
-                type: 'earn',
-                description: `Earned for uploading "${lecture.title}"`,
-                lectureId: lecture._id
-            });
-        }
-
+        const lecture = await approveLectureTransaction(req.params.id as string);
         res.json({ message: 'Lecture approved and credits awarded', lecture });
-    } catch (error) {
+    } catch (error: any) {
         console.error(error);
-        res.status(500).json({ message: 'Server error approving lecture' });
+        const code = error.message === 'Lecture not found' ? 404 : 400;
+        res.status(code).json({ message: error.message || 'Server error approving lecture' });
     }
 };
 

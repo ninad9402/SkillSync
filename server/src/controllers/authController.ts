@@ -6,7 +6,7 @@ import generateToken from '../utils/generateToken';
 // @route   POST /api/auth/register
 // @access  Public
 export const registerUser = async (req: Request, res: Response): Promise<void> => {
-    const { name, email, password, skillsOffered, skillsWanted } = req.body;
+    const { name, email, password, skillsOffered, skillsWanted, experienceLevel, availability } = req.body;
 
     const userExists = await User.findOne({ email });
 
@@ -21,6 +21,8 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
         password,
         skillsOffered: skillsOffered || [],
         skillsWanted: skillsWanted || [],
+        experienceLevel: experienceLevel || 'Beginner',
+        availability,
     });
 
     if (user) {
@@ -28,6 +30,8 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
             _id: user._id,
             name: user.name,
             email: user.email,
+            experienceLevel: user.experienceLevel,
+            availability: user.availability,
             credits: user.credits,
             role: user.role,
             unlockedLectures: user.unlockedLectures,
@@ -51,6 +55,8 @@ export const authUser = async (req: Request, res: Response): Promise<void> => {
             _id: user._id,
             name: user.name,
             email: user.email,
+            experienceLevel: user.experienceLevel,
+            availability: user.availability,
             credits: user.credits,
             role: user.role,
             unlockedLectures: user.unlockedLectures,

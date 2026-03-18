@@ -29,3 +29,32 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
         res.status(500).json({ message: 'Server Error' });
     }
 };
+
+// @desc    Upload profile photo
+// @route   POST /api/users/profile-photo
+// @access  Private
+export const uploadProfilePhoto = async (req: Request, res: Response): Promise<void> => {
+    try {
+        if (!req.file) {
+            res.status(400).json({ message: 'Please upload an image file' });
+            return;
+        }
+
+        const user = await User.findById(req.user._id);
+        if (!user) {
+            res.status(404).json({ message: 'User not found' });
+            return;
+        }
+
+        user.profilePhoto = `/${req.file.path}`;
+        await user.save();
+
+        res.json({
+            message: 'Profile photo updated successfully',
+            profilePhoto: user.profilePhoto,
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error uploading profile photo' });
+    }
+};

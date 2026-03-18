@@ -1,11 +1,11 @@
 
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
-import type { BarterRequest } from '../types';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
+import type { BarterRequest } from '../../types';
 import toast from 'react-hot-toast';
 import { Check, X, Star, ArrowRight, ArrowLeft, Loader2, Clock } from 'lucide-react';
-import Button from './ui/Button';
+import Button from '../common/ui/Button';
 import ReviewModal from './ReviewModal';
 
 const BarterRequests: React.FC = () => {

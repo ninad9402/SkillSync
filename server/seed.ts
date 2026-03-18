@@ -44,6 +44,7 @@ const seed = async () => {
                 videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', // Public dummy video
                 durationHours: 1,
                 creditCost: 10,
+                creditReward: 5, // Added missing required field
                 uploader: user._id,
                 status: 'approved',
                 averageRating: 5,

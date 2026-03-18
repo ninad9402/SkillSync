@@ -1,52 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import api, { getUserProgress, getProgressSummary } from '../services/api';
-import type { Lecture, Transaction, ProgressSummary } from '../types';
-import toast from 'react-hot-toast';
+import { useDashboardData } from '../hooks/useDashboardData';
+import { formatDate, formatDateTime } from '../utils/formatDate';
 import { Link } from 'react-router-dom';
 import { Upload, Video, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import BarterRequests from '../components/BarterRequests';
+import BarterRequests from '../components/features/BarterRequests';
 
 const Dashboard: React.FC = () => {
     const { user } = useAuth();
     const [activeTab, setActiveTab] = useState<'overview' | 'learning' | 'uploads' | 'history' | 'requests'>('overview');
+    
+    // Custom Hook handles all fetching and state
+    const { 
+        myUploads, 
+        myLearning, 
+        transactions, 
+        continueWatching, 
+        recommended, 
+        progressSummary, 
+        loading 
+    } = useDashboardData();
 
-    // Data States
-    const [myUploads, setMyUploads] = useState<Lecture[]>([]);
-    const [myLearning, setMyLearning] = useState<Lecture[]>([]);
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [continueWatching, setContinueWatching] = useState<any[]>([]);
-    const [recommended, setRecommended] = useState<Lecture[]>([]);
-    const [progressSummary, setProgressSummary] = useState<ProgressSummary | null>(null);
-
-    useEffect(() => {
-        fetchDashboardData();
-    }, []);
-
-    const fetchDashboardData = async () => {
-        try {
-            const [uploadsRes, learningRes, transactionsRes, progressRes, recommendationsRes, summaryRes] = await Promise.all([
-                api.get('/lectures/my'),
-                api.get('/lectures/unlocked'),
-                api.get('/transactions'),
-                getUserProgress(),
-                api.get('/lectures/recommended'),
-                getProgressSummary()
-            ]);
-
-            setMyUploads(uploadsRes.data);
-            setMyLearning(learningRes.data);
-            setTransactions(transactionsRes.data);
-            setContinueWatching(progressRes);
-            setRecommended(recommendationsRes.data);
-            setProgressSummary(summaryRes);
-        } catch (error) {
-            console.error(error);
-            toast.error('Failed to load dashboard data');
-        }
-    };
+    if (loading) {
+        return <div className="p-20 text-center text-muted-foreground">Loading dashboard data...</div>;
+    }
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -287,7 +266,7 @@ const Dashboard: React.FC = () => {
                                                             }`}>
                                                             {lecture.status.toUpperCase()}
                                                         </span>
-                                                        <span className="text-xs text-zinc-500">{new Date(lecture.createdAt).toLocaleDateString()}</span>
+                                                        <span className="text-xs text-zinc-500">{formatDate(lecture.createdAt)}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -315,7 +294,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                                 <div>
                                                     <p className="font-medium text-white">{tx.description}</p>
-                                                    <p className="text-xs text-zinc-500">{new Date(tx.createdAt).toLocaleString()}</p>
+                                                    <p className="text-xs text-zinc-500">{formatDateTime(tx.createdAt)}</p>
                                                 </div>
                                             </div>
                                             <div className={`font-mono font-bold ${tx.type === 'earn' ? 'text-green-500' : 'text-red-500'

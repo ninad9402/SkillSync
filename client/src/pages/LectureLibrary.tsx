@@ -4,10 +4,10 @@ import type { Lecture } from '../types';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import { Lock, Clock, FileText, Search, Filter } from 'lucide-react';
-import StarRating from '../components/StarRating';
+import StarRating from '../components/common/StarRating';
 import { motion } from 'framer-motion';
-import Button from '../components/ui/Button';
-import Skeleton from '../components/ui/Skeleton';
+import Button from '../components/common/ui/Button';
+import Skeleton from '../components/common/ui/Skeleton';
 import { Link } from 'react-router-dom';
 
 const containerVariants = {

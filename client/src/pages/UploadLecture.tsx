@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { Upload, FileVideo, Clock, Tag, Type, AlignLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
-import Button from '../components/ui/Button';
+import Button from '../components/common/ui/Button';
 
 const UploadLecture: React.FC = () => {
     const navigate = useNavigate();

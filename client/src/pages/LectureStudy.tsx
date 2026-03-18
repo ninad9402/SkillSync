@@ -5,11 +5,11 @@ import api, { getProgress, updateProgress, getLectureNotes, createLectureNote, d
 import type { Lecture, LectureNote } from '../types';
 import toast from 'react-hot-toast';
 import { FileText, HelpCircle, ArrowLeft, Loader2, CheckCircle, Clock, List, MessageSquare, Star, Lock, StickyNote, Search, Highlighter, Trash2 } from 'lucide-react';
-import StarRating from '../components/StarRating';
-import ReviewModal from '../components/ReviewModal';
-import Button from '../components/ui/Button';
+import StarRating from '../components/common/StarRating';
+import ReviewModal from '../components/features/ReviewModal';
+import Button from '../components/common/ui/Button';
 import type { Review } from '../types';
-import DiscussionBoard from '../components/DiscussionBoard';
+import DiscussionBoard from '../components/features/DiscussionBoard';
 
 const LectureStudy: React.FC = () => {
     const { id } = useParams<{ id: string }>();
