@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-const MONGO_URI = 'mongodb://localhost:27017/skill-barter';
+require('dotenv').config();
+const MONGO_URI = process.env.MONGO_URI;
 
 const UserSchema = new mongoose.Schema(
     {

@@ -4,7 +4,7 @@ import { Check, X, Shield } from 'lucide-react';
 
 const AdminPanel: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'lectures' | 'users'>('lectures');
-    const { lectures, users, loading, handleApprove } = useAdminData();
+    const { lectures, users, loading, handleApprove, handleReject } = useAdminData();
 
     if (loading) return <div className="p-20 text-center text-muted-foreground">Loading...</div>;
 
@@ -91,7 +91,10 @@ const AdminPanel: React.FC = () => {
                                             <Check className="w-4 h-4" />
                                             Approve (+{Math.round(lecture.durationHours * 10)} Credits)
                                         </button>
-                                        <button className="w-full flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 py-2.5 rounded-xl font-medium transition-all opacity-60 hover:opacity-100">
+                                        <button
+                                            onClick={() => handleReject(lecture._id)}
+                                            className="w-full flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 py-2.5 rounded-xl font-medium transition-all opacity-60 hover:opacity-100"
+                                        >
                                             <X className="w-4 h-4" /> Reject
                                         </button>
                                     </div>

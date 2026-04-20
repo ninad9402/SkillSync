@@ -5,7 +5,8 @@ import User from '../models/User';
 import Transaction from '../models/Transaction';
 import fs from 'fs';
 import path from 'path';
-import { approveLectureTransaction, generateRecommendationsForUser } from '../services/lectureService';
+import { approveLectureTransaction, generateRecommendationsForUser, rejectLectureTransaction } from '../services/lectureService';
+import cloudinary from '../config/cloudinaryConfig';
 
 // @desc    Upload a new lecture
 // @route   POST /api/lectures/upload
@@ -35,13 +36,18 @@ export const uploadLecture = async (req: Request, res: Response) => {
             parsedTags = tags;
         }
 
+        const result = await cloudinary.uploader.upload(req.file.path, {
+            resource_type: "video",
+            folder: "skillsync/lectures"
+        });
+
         const lecture = await Lecture.create({
             title,
             description,
             subject,
             level: level || 'Beginner',
             tags: parsedTags,
-            videoUrl: req.file.path, // Store local path
+            videoUrl: result.secure_url, // Store Cloudinary URL
             durationHours: duration,
             creditCost,
             creditReward,
@@ -49,6 +55,11 @@ export const uploadLecture = async (req: Request, res: Response) => {
         });
 
         res.status(201).json(lecture);
+
+        // Delete temporary local file in the background
+        fs.unlink(req.file.path, (err) => {
+            if (err) console.error("Error deleting local file:", err);
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error uploading lecture' });
@@ -213,6 +224,20 @@ export const approveLecture = async (req: Request, res: Response) => {
     }
 };
 
+// @desc    Reject a lecture
+// @route   PUT /api/lectures/:id/reject
+// @access  Private/Admin
+export const rejectLecture = async (req: Request, res: Response) => {
+    try {
+        const lecture = await rejectLectureTransaction(req.params.id as string);
+        res.json({ message: 'Lecture rejected', lecture });
+    } catch (error: any) {
+        console.error(error);
+        const code = error.message === 'Lecture not found' ? 404 : 400;
+        res.status(code).json({ message: error.message || 'Server error rejecting lecture' });
+    }
+};
+
 // @desc    Unlock a lecture (Spend credits)
 // @route   POST /api/lectures/:id/unlock
 // @access  Private
@@ -311,7 +336,13 @@ export const streamLecture = async (req: Request, res: Response) => {
             return;
         }
 
-        // Stream video
+        // If the video is on Cloudinary, redirect to its secure URL
+        if (lecture.videoUrl && lecture.videoUrl.startsWith('http')) {
+            res.redirect(lecture.videoUrl);
+            return;
+        }
+
+        // Stream video (local fallback for older videos)
         const filePath = path.resolve(lecture.videoUrl);
 
         if (!fs.existsSync(filePath)) {

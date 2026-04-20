@@ -37,6 +37,21 @@ export const approveLectureTransaction = async (lectureId: string) => {
 };
 
 /**
+ * Handles the business logic for rejecting a lecture.
+ */
+export const rejectLectureTransaction = async (lectureId: string) => {
+    const lecture = await Lecture.findById(lectureId);
+
+    if (!lecture) throw new Error('Lecture not found');
+    if (lecture.status === 'rejected') throw new Error('Lecture already rejected');
+
+    lecture.status = 'rejected';
+    await lecture.save();
+
+    return lecture;
+};
+
+/**
  * Recommends lectures to a user based on their unlocked history.
  */
 export const generateRecommendationsForUser = async (user: any) => {

@@ -8,6 +8,7 @@ import {
     getApprovedLectures,
     getPendingLectures,
     approveLecture,
+    rejectLecture,
     unlockLecture,
     streamLecture,
     createReview,
@@ -33,6 +34,7 @@ router.get('/recommended', protect, getRecommendedLectures); // Add route here
 router.get('/', protect, getApprovedLectures);
 router.get('/pending', protect, admin, getPendingLectures);
 router.put('/:id/approve', protect, admin, approveLecture);
+router.put('/:id/reject', protect, admin, rejectLecture);
 router.post('/:id/unlock', protect, unlockLecture);
 router.get('/:id/stream', protect, streamLecture);
 router.get('/:id', protect, getLectureById);

@@ -48,10 +48,21 @@ export const useAdminData = () => {
         }
     };
 
+    const handleReject = async (id: string) => {
+        try {
+            await api.put(`/lectures/${id}/reject`);
+            toast.success('Lecture rejected!');
+            setLectures(prev => prev.filter(l => l._id !== id));
+        } catch (error) {
+            toast.error('Failed to reject lecture');
+        }
+    };
+
     return {
         lectures,
         users,
         loading,
-        handleApprove
+        handleApprove,
+        handleReject
     };
 };

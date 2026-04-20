@@ -68,7 +68,7 @@ const Navbar: React.FC = () => {
                                 <div className="h-9 w-9 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 font-bold text-xs ring-2 ring-transparent group-hover:ring-primary/50 transition-all overflow-hidden">
                                     {user.profilePhoto ? (
                                         <img 
-                                            src={user.profilePhoto.startsWith('http') ? user.profilePhoto : `http://localhost:5001${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto}`} 
+                                            src={user.profilePhoto.startsWith('http') ? user.profilePhoto : `${import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5001'}${user.profilePhoto.startsWith('/') ? '' : '/'}${user.profilePhoto}`} 
                                             alt={user.name} 
                                             className="w-full h-full object-cover" 
                                         />

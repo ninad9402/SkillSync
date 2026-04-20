@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import User from '../models/User';
+import fs from 'fs';
+import cloudinary from '../config/cloudinaryConfig';
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -46,8 +48,16 @@ export const uploadProfilePhoto = async (req: Request, res: Response): Promise<v
             return;
         }
 
-        user.profilePhoto = `/${req.file.path}`;
+        const result = await cloudinary.uploader.upload(req.file.path, {
+            folder: "skillsync/profiles"
+        });
+
+        user.profilePhoto = result.secure_url;
         await user.save();
+
+        fs.unlink(req.file.path, (err) => {
+            if (err) console.error("Error deleting local profile file:", err);
+        });
 
         res.json({
             message: 'Profile photo updated successfully',

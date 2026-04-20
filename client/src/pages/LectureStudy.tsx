@@ -295,7 +295,7 @@ const LectureStudy: React.FC = () => {
                         onPlay={handleVideoPlay}
                     >
                         {/* Stream URL */}
-                        <source src={`http://localhost:5001/api/lectures/${lecture._id}/stream`} type="video/mp4" />
+                        <source src={`${import.meta.env.VITE_API_URL || 'http://localhost:5001/api'}/lectures/${lecture._id}/stream`} type="video/mp4" />
                         <source src={lecture.videoUrl} type="video/mp4" />
                         Your browser does not support the video tag.
                     </video>
