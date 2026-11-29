@@ -26,6 +26,17 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// Ensure database connection before handling requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err: any) {
+        console.error('Database connection middleware failed:', err.message);
+        res.status(500).json({ message: 'Database connection failed: ' + err.message });
+    }
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/barter', barterRoutes);

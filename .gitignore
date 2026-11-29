@@ -46,3 +46,4 @@ server/uploads/
 *.tmp
 .vercel
 mealy-moore-converter/
+.env*
