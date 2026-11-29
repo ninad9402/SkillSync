@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     profilePhoto?: string;
+    authProvider?: 'local' | 'google' | 'microsoft' | 'linkedin';
     skillsOffered: string[];
     skillsWanted: string[];
     experienceLevel: 'Beginner' | 'Intermediate' | 'Expert';

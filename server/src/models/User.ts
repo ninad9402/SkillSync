@@ -14,6 +14,8 @@ export interface IUser extends Document {
     averageRating: number;
     credits: number;
     role: 'user' | 'admin';
+    authProvider: 'local' | 'google' | 'microsoft' | 'linkedin';
+    providerId?: string;
     unlockedLectures: string[]; // Array of Lecture IDs
     matchPassword: (enteredPassword: string) => Promise<boolean>;
 }
@@ -22,7 +24,7 @@ const UserSchema: Schema = new Schema(
     {
         name: { type: String, required: true },
         email: { type: String, required: true, unique: true },
-        password: { type: String, required: true },
+        password: { type: String, required: false },
         bio: { type: String },
         profilePhoto: { type: String },
         skillsOffered: [{ type: String }],
@@ -40,6 +42,12 @@ const UserSchema: Schema = new Schema(
             enum: ['user', 'admin'],
             default: 'user',
         },
+        authProvider: {
+            type: String,
+            enum: ['local', 'google', 'microsoft', 'linkedin'],
+            default: 'local',
+        },
+        providerId: { type: String },
         unlockedLectures: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Lecture' }],
     },
     { timestamps: true }
@@ -48,13 +56,11 @@ const UserSchema: Schema = new Schema(
 // Encrypt password before saving
 UserSchema.pre('save', async function () {
     const user = this as unknown as IUser;
-    if (!user.isModified('password')) {
+    if (!user.isModified('password') || !user.password) {
         return;
     }
     const salt = await bcrypt.genSalt(10);
-    if (user.password) {
-        user.password = await bcrypt.hash(user.password, salt);
-    }
+    user.password = await bcrypt.hash(user.password, salt);
 });
 
 // Match user entered password to hashed password in database

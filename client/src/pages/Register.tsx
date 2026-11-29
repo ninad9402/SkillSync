@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import SocialLoginButtons from '../components/auth/SocialLoginButtons';
 
 const Register: React.FC = () => {
     const { register, handleSubmit } = useForm();
@@ -41,6 +42,21 @@ const Register: React.FC = () => {
                     <p className="text-sm text-muted-foreground">
                         Join the community of professionals
                     </p>
+                </div>
+
+                {/* ── Social Sign-up ─────────────────────────────── */}
+                <SocialLoginButtons redirectTo={`${window.location.origin}/auth/callback`} />
+
+                {/* ── Divider ────────────────────────────────────── */}
+                <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-border" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-surface px-3 text-muted-foreground tracking-widest">
+                            or sign up with email
+                        </span>
+                    </div>
                 </div>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

@@ -1,6 +1,12 @@
 import { Request, Response } from 'express';
 import BarterRequest from '../models/BarterRequest';
 import User from '../models/User';
+import {
+    notifyBarterRequest,
+    notifyBarterAccepted,
+    notifyBarterRejected,
+    notifyBarterCompleted
+} from '../services/notificationClient';
 
 // @desc    Send a barter request
 // @route   POST /api/barter
@@ -26,6 +32,15 @@ export const sendBarterRequest = async (req: Request, res: Response): Promise<vo
         skillRequested,
         message,
     });
+
+    // Notify receiver via Notification Microservice (asynchronous)
+    notifyBarterRequest(
+        req.user._id.toString(),
+        receiverId,
+        request._id.toString(),
+        skillOffered,
+        skillRequested
+    );
 
     res.status(201).json(request);
 };
@@ -72,6 +87,18 @@ export const updateRequestStatus = async (req: Request, res: Response): Promise<
 
         request.status = status;
         await request.save();
+
+        // Trigger notification based on updated status
+        if (status === 'accepted') {
+            notifyBarterAccepted(req.user._id.toString(), request.sender.toString(), request._id.toString());
+        } else if (status === 'rejected') {
+            notifyBarterRejected(req.user._id.toString(), request.sender.toString(), request._id.toString());
+        } else if (status === 'completed') {
+            const otherParty = request.sender.toString() === req.user._id.toString() 
+                ? request.receiver.toString() 
+                : request.sender.toString();
+            notifyBarterCompleted(req.user._id.toString(), otherParty, request._id.toString());
+        }
 
         res.json(request);
     } catch (error) {

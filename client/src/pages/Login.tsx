@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import SocialLoginButtons from '../components/auth/SocialLoginButtons';
 
 interface LoginData {
     email: string;
@@ -15,8 +16,15 @@ const Login: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
 
-    const onSubmit = async (data: any) => {
+    // Show OAuth error from query param (e.g. /login?error=access_denied)
+    useEffect(() => {
+        const err = searchParams.get('error');
+        if (err) toast.error(decodeURIComponent(err).replace(/_/g, ' '));
+    }, [searchParams]);
+
+    const onSubmit = async (data: LoginData) => {
         setIsLoading(true);
         try {
             const res = await api.post('/auth/login', data);
@@ -31,7 +39,6 @@ const Login: React.FC = () => {
     };
 
     return (
-
         <div className="min-h-screen flex items-center justify-center px-4 bg-background">
             <div className="w-full max-w-[400px] pro-card p-8">
                 <div className="flex flex-col space-y-2 text-center mb-8">
@@ -41,9 +48,27 @@ const Login: React.FC = () => {
                     </p>
                 </div>
 
+                {/* ── Social Login ───────────────────────────────── */}
+                <SocialLoginButtons redirectTo={`${window.location.origin}/auth/callback`} />
+
+                {/* ── Divider ────────────────────────────────────── */}
+                <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-border" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-surface px-3 text-muted-foreground tracking-widest">
+                            or sign in with email
+                        </span>
+                    </div>
+                </div>
+
+                {/* ── Email / Password ───────────────────────────── */}
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Email</label>
+                        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                            Email
+                        </label>
                         <input
                             {...register('email', { required: true })}
                             type="email"
@@ -53,7 +78,9 @@ const Login: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Password</label>
+                        <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                            Password
+                        </label>
                         <input
                             {...register('password', { required: true })}
                             type="password"

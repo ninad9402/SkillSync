@@ -78,6 +78,8 @@ export const getUserProfile = async (req: Request, res: Response): Promise<void>
             _id: user._id,
             name: user.name,
             email: user.email,
+            profilePhoto: user.profilePhoto,
+            authProvider: user.authProvider,
             skillsOffered: user.skillsOffered,
             skillsWanted: user.skillsWanted,
             experienceLevel: user.experienceLevel,

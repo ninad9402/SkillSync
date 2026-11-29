@@ -1,5 +1,6 @@
+import path from 'path';
 import dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 import express from 'express';
 import cors from 'cors';
@@ -19,8 +20,6 @@ connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-
-import path from 'path';
 
 // Middleware
 app.use(cors());

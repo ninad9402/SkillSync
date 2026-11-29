@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import api from '../services/api';
+import { supabase } from '../lib/supabaseClient';
 import type { User, LoginResponse } from '../types';
 
 interface AuthContextType {
@@ -35,12 +36,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         checkAuth();
     }, [token]);
 
-    const login = (data: LoginResponse) => {
+    const login = (data: LoginResponse | any) => {
         localStorage.setItem('token', data.token);
         setToken(data.token);
         // Profile is fetched in useEffect
-        // For immediate UI update we might set partial user
-        setUser({ _id: data._id, name: data.name, email: data.email } as User);
+        // For immediate UI update set full available user details
+        setUser({
+            _id: data._id,
+            name: data.name,
+            email: data.email,
+            profilePhoto: data.profilePhoto,
+            authProvider: data.authProvider,
+            credits: data.credits ?? 50,
+            role: data.role ?? 'user',
+        } as User);
     };
 
     const register = (data: LoginResponse) => {
@@ -49,10 +58,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser({ _id: data._id, name: data.name, email: data.email } as User);
     };
 
-    const logout = () => {
+    const logout = async () => {
         localStorage.removeItem('token');
         setToken(null);
         setUser(null);
+        try {
+            await supabase.auth.signOut();
+        } catch (err) {
+            console.error('Supabase signOut error:', err);
+        }
     };
 
     const updateUser = (userData: User) => {

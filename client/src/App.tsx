@@ -6,6 +6,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import OAuthCallback from './pages/OAuthCallback';
 import Dashboard from './pages/Dashboard';
 import Explore from './pages/Explore';
 import UploadLecture from './pages/UploadLecture';
@@ -28,6 +29,8 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
         <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
         <Route path="/register" element={<PageTransition><Register /></PageTransition>} />
+        <Route path="/auth/callback" element={<OAuthCallback />} />
+        <Route path="/oauth/callback" element={<OAuthCallback />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<PageTransition><Dashboard /></PageTransition>} />

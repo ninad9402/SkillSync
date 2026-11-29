@@ -20,7 +20,8 @@ export const uploadLecture = async (req: Request, res: Response) => {
             return;
         }
 
-        const duration = Number(durationHours);
+        const rawDuration = Number(durationHours);
+        const duration = (!isNaN(rawDuration) && rawDuration > 0) ? rawDuration : 1;
         const creditCost = duration * 5; // Rule: 5 credits per hour for watching
         const creditReward = duration * 10; // Rule: 10 credits per hour for uploading (awarded on approval)
 
@@ -36,10 +37,27 @@ export const uploadLecture = async (req: Request, res: Response) => {
             parsedTags = tags;
         }
 
-        const result = await cloudinary.uploader.upload(req.file.path, {
-            resource_type: "video",
-            folder: "skillsync/lectures"
-        });
+        let videoUrl = req.file.path;
+
+        // If Cloudinary credentials exist, upload to Cloudinary
+        if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+            try {
+                const result = await cloudinary.uploader.upload(req.file.path, {
+                    resource_type: "video",
+                    folder: "skillsync/lectures"
+                });
+                videoUrl = result.secure_url; // Store Cloudinary URL
+                // Delete temporary local file in the background
+                fs.unlink(req.file.path, (err) => {
+                    if (err) console.error("Error deleting local temp file:", err);
+                });
+            } catch (cloudErr) {
+                console.warn("Cloudinary upload failed, falling back to local file storage:", cloudErr);
+                videoUrl = req.file.path;
+            }
+        } else {
+            console.log("Cloudinary not configured. Storing video locally:", videoUrl);
+        }
 
         const lecture = await Lecture.create({
             title,
@@ -47,7 +65,7 @@ export const uploadLecture = async (req: Request, res: Response) => {
             subject,
             level: level || 'Beginner',
             tags: parsedTags,
-            videoUrl: result.secure_url, // Store Cloudinary URL
+            videoUrl,
             durationHours: duration,
             creditCost,
             creditReward,
@@ -55,11 +73,6 @@ export const uploadLecture = async (req: Request, res: Response) => {
         });
 
         res.status(201).json(lecture);
-
-        // Delete temporary local file in the background
-        fs.unlink(req.file.path, (err) => {
-            if (err) console.error("Error deleting local file:", err);
-        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error uploading lecture' });

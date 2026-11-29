@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { NotificationBell } from '../features/NotificationBell';
 
 const Navbar: React.FC = () => {
     const { user, logout } = useAuth();
@@ -60,6 +61,9 @@ const Navbar: React.FC = () => {
                             </div>
 
                             <div className="h-6 w-[1px] bg-white/10 mx-2" />
+
+                            {/* Notification Bell (Microservice Port 5001) */}
+                            <NotificationBell />
 
                             <Link to={`/profile/${user._id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                                 <span className="text-sm font-medium text-zinc-300 hidden md:block">
