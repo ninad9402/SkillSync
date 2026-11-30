@@ -1,16 +1,39 @@
 import multer, { FileFilterCallback } from 'multer';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { Request } from 'express';
+
+// Determine safe storage directory (serverless/Vercel or local)
+const getUploadDir = (subfolder: string): string => {
+    // If in serverless (Vercel / Lambda) or read-only filesystem, use os.tmpdir()
+    if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+        const tmpDir = path.join(os.tmpdir(), 'uploads', subfolder);
+        if (!fs.existsSync(tmpDir)) {
+            fs.mkdirSync(tmpDir, { recursive: true });
+        }
+        return tmpDir;
+    }
+
+    const localDir = path.resolve(__dirname, `../../uploads/${subfolder}`);
+    try {
+        if (!fs.existsSync(localDir)) {
+            fs.mkdirSync(localDir, { recursive: true });
+        }
+        return localDir;
+    } catch {
+        const fallback = path.join(os.tmpdir(), 'uploads', subfolder);
+        if (!fs.existsSync(fallback)) {
+            fs.mkdirSync(fallback, { recursive: true });
+        }
+        return fallback;
+    }
+};
 
 // --- Video Upload Config ---
 const videoStorage = multer.diskStorage({
     destination(req, file, cb) {
-        const dir = path.resolve(__dirname, '../../uploads/lectures');
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
-        cb(null, dir);
+        cb(null, getUploadDir('lectures'));
     },
     filename(req, file, cb) {
         cb(
@@ -44,11 +67,7 @@ const uploadVideo = multer({
 // --- Image Upload Config ---
 const imageStorage = multer.diskStorage({
     destination(req, file, cb) {
-        const dir = path.resolve(__dirname, '../../uploads/profiles');
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
-        cb(null, dir);
+        cb(null, getUploadDir('profiles'));
     },
     filename(req, file, cb) {
         cb(

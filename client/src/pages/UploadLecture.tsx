@@ -43,16 +43,13 @@ const UploadLecture: React.FC = () => {
 
         setUploading(true);
         try {
-            await api.post('/lectures/upload', formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
+            await api.post('/lectures/upload', formData);
             toast.success('Lecture uploaded successfully! Pending approval.');
             navigate('/dashboard');
-        } catch (error) {
-            console.error(error);
-            toast.error('Failed to upload lecture');
+        } catch (error: any) {
+            console.error('Upload error:', error);
+            const msg = error.response?.data?.message || error.message || 'Failed to upload lecture';
+            toast.error(msg);
         } finally {
             setUploading(false);
         }
